@@ -29,15 +29,24 @@ The sample customer records are fictional. Use fictional data only: the files ar
 | `loadgui` | Open the Swing flight list and add-flight window |
 | `exit` | Save records and quit |
 
-The system prevents duplicate active bookings and bookings beyond flight capacity. Cancellations free a seat while preserving the booking record. Bookings are restored after restarting.
+The system prevents duplicate active bookings and bookings beyond flight capacity. Cancellations free seats while preserving the booking record. Canceling either leg of a saved return booking releases both seats. The console creates single-flight bookings; it can display and cancel saved return bookings. Bookings are restored after restarting. Flight departure times use hours and minutes; prices accept up to two decimal places. If a data file contains malformed or inconsistent records, the program stops without rewriting the files.
 
 ## Test
 
 ```sh
 sh tests/smoke.sh
+sh tests/persistence-smoke.sh
 ```
 
-The smoke test compiles the application and runs the real console in a temporary data directory. It checks validation, duplicate bookings, capacity, persistence, cancellation and rebooking without changing the repository's demo files.
+These tests compile the application and run the real console in temporary data directories. They check customer and flight creation, validation, duplicate bookings, capacity, saved return bookings, cancellation, rebooking and persistence without changing the repository's demo files. They also verify that invalid data files are preserved rather than silently discarded.
+
+The optional Swing smoke test requires a graphical display. On Linux it can use a private virtual X display:
+
+```sh
+xvfb-run -a sh tests/gui-smoke.sh
+```
+
+It launches the GUI through the console command and exercises the read-only flight list, add-flight and cancel forms, validation messages, table refresh and save-on-close.
 
 ## Code layout
 
@@ -49,4 +58,4 @@ The smoke test compiles the application and runs the real console in a temporary
 
 This is a local learning project, not a live airline booking service. It has no user accounts, authentication, payments, external flight integration or encrypted storage. Booking operations are available through the console; the Swing interface is limited to flight management.
 
-The existing coursework was retained. An AI-assisted maintenance pass corrected validation and booking persistence and added a repeatable smoke test.
+The existing coursework was retained. An AI-assisted maintenance pass corrected validation and booking persistence and added repeatable console and Swing smoke tests.
