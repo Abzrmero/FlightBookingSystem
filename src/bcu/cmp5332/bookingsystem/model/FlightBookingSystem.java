@@ -21,6 +21,9 @@ public class FlightBookingSystem {
         if (customers.stream().anyMatch(c -> c.getId() == id)) {
             throw new FlightBookingSystemException("A customer with the same ID already exists.");
         }
+        if (id <= 0 || invalidField(name) || invalidField(phone) || invalidField(email)) {
+            throw new FlightBookingSystemException("Customer fields must be filled in and cannot contain ::.");
+        }
         customers.add(new Customer(id, name, phone, email));
     }
 
@@ -42,8 +45,12 @@ public class FlightBookingSystem {
     }
 
     public void addFlight(int id, String flightNumber, String origin, String destination, LocalDateTime departureDateTime, int capacity, double price) throws FlightBookingSystemException {
-        if (flights.stream().anyMatch(f -> f.getFlightNumber().equals(flightNumber))) {
-            throw new FlightBookingSystemException("A flight with the same flight number already exists.");
+        if (flights.stream().anyMatch(f -> f.getId() == id || f.getFlightNumber().equalsIgnoreCase(flightNumber))) {
+            throw new FlightBookingSystemException("A flight with the same ID or flight number already exists.");
+        }
+        if (id <= 0 || invalidField(flightNumber) || invalidField(origin) || invalidField(destination)
+                || departureDateTime == null || capacity <= 0 || !Double.isFinite(price) || price < 0) {
+            throw new FlightBookingSystemException("Enter valid flight fields, a positive capacity and a non-negative price.");
         }
         flights.add(new Flight(id, flightNumber, origin, destination, departureDateTime, capacity, price));
     }
@@ -60,16 +67,46 @@ public class FlightBookingSystem {
         flight.setDeleted(true); // Mark flight as deleted
     }
 
+    private boolean invalidField(String value) {
+        return value == null || value.trim().isEmpty() || value.contains("::")
+                || value.contains("\n") || value.contains("\r");
+    }
+
     // --- Booking Methods ---
     public List<Booking> getBookings() {
         return new ArrayList<>(bookings); // Return a copy to preserve encapsulation
     }
 
     public void addBooking(Booking booking) throws FlightBookingSystemException {
-        if (bookings.contains(booking)) {
-            throw new FlightBookingSystemException("Booking already exists.");
+        if (bookings.stream().anyMatch(b -> b.getId() == booking.getId())) {
+            throw new FlightBookingSystemException("Booking ID already exists.");
+        }
+        if (!booking.isCanceled()) {
+            Flight outbound = booking.getOutboundFlight();
+            Flight returning = booking.getReturnFlight();
+            Customer customer = booking.getCustomer();
+            if (outbound == returning) {
+                throw new FlightBookingSystemException("Outbound and return flights must be different.");
+            }
+            for (Booking existing : bookings) {
+                if (!existing.isCanceled() && existing.getCustomer().getId() == customer.getId()) {
+                    if (existing.getOutboundFlight() == outbound || existing.getReturnFlight() == outbound
+                            || (returning != null && (existing.getOutboundFlight() == returning
+                            || existing.getReturnFlight() == returning))) {
+                        throw new FlightBookingSystemException("Customer already has an active booking on this flight.");
+                    }
+                }
+            }
+            if (outbound.isFull() || (returning != null && returning.isFull())) {
+                throw new FlightBookingSystemException("Cannot book flight: capacity is full.");
+            }
+            outbound.addPassenger(customer);
+            if (returning != null) {
+                returning.addPassenger(customer);
+            }
         }
         bookings.add(booking);
+        booking.getCustomer().addBooking(booking);
     }
 
     public Booking getBooking(int customerId, int flightId) throws FlightBookingSystemException {
@@ -81,7 +118,7 @@ public class FlightBookingSystem {
 
     public void cancelBooking(int bookingId) throws FlightBookingSystemException {
         Booking booking = bookings.stream()
-                .filter(b -> b.getId() == bookingId)
+                .filter(b -> b.getId() == bookingId && !b.isCanceled())
                 .findFirst()
                 .orElseThrow(() -> new FlightBookingSystemException("Booking not found."));
         booking.setCanceled(true);
