@@ -21,12 +21,7 @@ public class CancelBooking implements Command {
         Customer customer = flightBookingSystem.getCustomerById(customerId);
         Booking booking = flightBookingSystem.getBooking(customerId, flightId);
 
-        if (booking == null || booking.isCanceled()) {
-            throw new FlightBookingSystemException("No active booking found for cancellation.");
-        }
-
-        booking.setCanceled(true);
-        booking.getOutboundFlight().removePassenger(customer);
+        flightBookingSystem.cancelBooking(booking.getId());
 
         // Persist changes
         try {
