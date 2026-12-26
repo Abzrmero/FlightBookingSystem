@@ -58,4 +58,4 @@ It launches the GUI through the console command and exercises the read-only flig
 
 This is a local learning project, not a live airline booking service. It has no user accounts, authentication, payments, external flight integration or encrypted storage. Booking operations are available through the console; the Swing interface is limited to flight management.
 
-The existing coursework was retained. An AI-assisted maintenance pass corrected validation and booking persistence and added repeatable console and Swing smoke tests.
+The existing coursework was retained. Validation and booking persistence have been improved, with repeatable console and Swing smoke tests.
