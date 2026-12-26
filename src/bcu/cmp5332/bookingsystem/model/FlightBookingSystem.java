@@ -3,6 +3,7 @@ package bcu.cmp5332.bookingsystem.model;
 import bcu.cmp5332.bookingsystem.main.FlightBookingSystemException;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,7 +23,7 @@ public class FlightBookingSystem {
             throw new FlightBookingSystemException("A customer with the same ID already exists.");
         }
         if (id <= 0 || invalidField(name) || invalidField(phone) || invalidField(email)) {
-            throw new FlightBookingSystemException("Customer fields must be filled in and cannot contain ::.");
+            throw new FlightBookingSystemException("Customer fields must be filled in and cannot contain :: or begin/end with a colon.");
         }
         customers.add(new Customer(id, name, phone, email));
     }
@@ -52,6 +53,12 @@ public class FlightBookingSystem {
                 || departureDateTime == null || capacity <= 0 || !Double.isFinite(price) || price < 0) {
             throw new FlightBookingSystemException("Enter valid flight fields, a positive capacity and a non-negative price.");
         }
+        if (departureDateTime.getSecond() != 0 || departureDateTime.getNano() != 0) {
+            throw new FlightBookingSystemException("Departure time must use hours and minutes only.");
+        }
+        if (BigDecimal.valueOf(price).stripTrailingZeros().scale() > 2) {
+            throw new FlightBookingSystemException("Price must have at most two decimal places.");
+        }
         flights.add(new Flight(id, flightNumber, origin, destination, departureDateTime, capacity, price));
     }
 
@@ -69,7 +76,8 @@ public class FlightBookingSystem {
 
     private boolean invalidField(String value) {
         return value == null || value.trim().isEmpty() || value.contains("::")
-                || value.contains("\n") || value.contains("\r");
+                || value.contains("\n") || value.contains("\r")
+                || value.startsWith(":") || value.endsWith(":");
     }
 
     // --- Booking Methods ---
@@ -78,16 +86,19 @@ public class FlightBookingSystem {
     }
 
     public void addBooking(Booking booking) throws FlightBookingSystemException {
+        if (booking.getId() <= 0) {
+            throw new FlightBookingSystemException("Booking ID must be positive.");
+        }
         if (bookings.stream().anyMatch(b -> b.getId() == booking.getId())) {
             throw new FlightBookingSystemException("Booking ID already exists.");
         }
+        Flight outbound = booking.getOutboundFlight();
+        Flight returning = booking.getReturnFlight();
+        Customer customer = booking.getCustomer();
+        if (outbound == null || customer == null || outbound == returning) {
+            throw new FlightBookingSystemException("A booking requires a customer and distinct flight legs.");
+        }
         if (!booking.isCanceled()) {
-            Flight outbound = booking.getOutboundFlight();
-            Flight returning = booking.getReturnFlight();
-            Customer customer = booking.getCustomer();
-            if (outbound == returning) {
-                throw new FlightBookingSystemException("Outbound and return flights must be different.");
-            }
             for (Booking existing : bookings) {
                 if (!existing.isCanceled() && existing.getCustomer().getId() == customer.getId()) {
                     if (existing.getOutboundFlight() == outbound || existing.getReturnFlight() == outbound
@@ -111,7 +122,9 @@ public class FlightBookingSystem {
 
     public Booking getBooking(int customerId, int flightId) throws FlightBookingSystemException {
         return bookings.stream()
-                .filter(b -> b.getCustomer().getId() == customerId && b.getOutboundFlight().getId() == flightId && !b.isCanceled())
+                .filter(b -> b.getCustomer().getId() == customerId && !b.isCanceled()
+                        && (b.getOutboundFlight().getId() == flightId
+                        || (b.getReturnFlight() != null && b.getReturnFlight().getId() == flightId)))
                 .findFirst()
                 .orElseThrow(() -> new FlightBookingSystemException("Booking not found."));
     }
