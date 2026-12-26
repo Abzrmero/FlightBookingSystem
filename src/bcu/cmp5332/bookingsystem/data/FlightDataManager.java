@@ -9,6 +9,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.Locale;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
@@ -50,7 +51,7 @@ public class FlightDataManager implements DataManager {
                 } catch (ArrayIndexOutOfBoundsException ex) {
                     System.err.println("Skipping flight entry due to insufficient fields: " + line);
                 } catch (FlightBookingSystemException ex) {
-                    System.err.println("Skipping flight entry due to duplicate flight number: " + line);
+                    System.err.println("Skipping invalid or duplicate flight entry: " + line);
                 }
             }
         }
@@ -60,7 +61,7 @@ public class FlightDataManager implements DataManager {
     public void storeData(FlightBookingSystem fbs) throws IOException {
         try (FileWriter writer = new FileWriter(RESOURCE)) {
             for (Flight flight : fbs.getFlights()) {
-                writer.write(String.format("%d::%s::%s::%s::%s::%d::%.2f\n",
+                writer.write(String.format(Locale.ROOT, "%d::%s::%s::%s::%s::%d::%.2f\n",
                         flight.getId(),
                         flight.getFlightNumber(),
                         flight.getOrigin(),
