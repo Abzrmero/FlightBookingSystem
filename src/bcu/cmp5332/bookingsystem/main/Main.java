@@ -49,6 +49,7 @@ public class Main {
             }
         } catch (IOException | FlightBookingSystemException e) {
             System.err.println("Fatal error: " + e.getMessage());
+            System.exit(1);
         }
     }
 }
