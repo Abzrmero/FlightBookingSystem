@@ -28,6 +28,7 @@ public class ShowCustomer implements Command {
             System.out.println("Bookings:");
             customer.getBookings().forEach(booking -> {
                 System.out.println("- Booking ID: " + booking.getId() + " | Flight: " + booking.getOutboundFlight().getFlightNumber()
+                        + (booking.getReturnFlight() == null ? "" : " | Return: " + booking.getReturnFlight().getFlightNumber())
                         + " | Status: " + (booking.isCanceled() ? "Canceled" : "Active"));
             });
         }
