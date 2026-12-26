@@ -5,6 +5,7 @@ import bcu.cmp5332.bookingsystem.model.Customer;
 import bcu.cmp5332.bookingsystem.model.FlightBookingSystem;
 
 import java.io.*;
+import java.util.Locale;
 
 public class CustomerDataManager implements DataManager {
 
@@ -40,7 +41,7 @@ public class CustomerDataManager implements DataManager {
     public void storeData(FlightBookingSystem fbs) throws IOException {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(RESOURCE))) {
             for (Customer customer : fbs.getCustomers()) {
-                writer.write(String.format("%d::%s::%s::%s\n",
+                writer.write(String.format(Locale.ROOT, "%d::%s::%s::%s\n",
                         customer.getId(), customer.getName(), customer.getPhone(), customer.getEmail()));
             }
         }

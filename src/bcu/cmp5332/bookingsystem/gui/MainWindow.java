@@ -5,11 +5,14 @@ import bcu.cmp5332.bookingsystem.model.Flight;
 import bcu.cmp5332.bookingsystem.model.FlightBookingSystem;
 
 import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.List;
 
 public class MainWindow extends JFrame implements ActionListener {
@@ -20,6 +23,7 @@ public class MainWindow extends JFrame implements ActionListener {
     private final JMenuBar menuBar;
     private final JMenu adminMenu, flightsMenu;
     private final JMenuItem adminExit, flightsView, flightsAdd;
+    private AddFlightWindow addFlightWindow;
 
     public MainWindow(FlightBookingSystem fbs) {
         this.fbs = fbs;
@@ -55,6 +59,7 @@ public class MainWindow extends JFrame implements ActionListener {
         flightsView.addActionListener(this);
         flightsAdd.addActionListener(this);
 
+        displayFlights();
         setVisible(true);
     }
 
@@ -65,13 +70,18 @@ public class MainWindow extends JFrame implements ActionListener {
         } else if (ae.getSource() == flightsView) {
             displayFlights();
         } else if (ae.getSource() == flightsAdd) {
-            new AddFlightWindow(this);
+            if (addFlightWindow == null || !addFlightWindow.isDisplayable()) {
+                addFlightWindow = new AddFlightWindow(this);
+            } else {
+                addFlightWindow.toFront();
+            }
         }
     }
 
     private void saveAndExit() {
         try {
             FlightBookingSystemData.store(fbs);
+            if (addFlightWindow != null) addFlightWindow.dispose();
             dispose();
         } catch (IOException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
@@ -93,14 +103,23 @@ public class MainWindow extends JFrame implements ActionListener {
             data[i][1] = flight.getFlightNumber();
             data[i][2] = flight.getOrigin();
             data[i][3] = flight.getDestination();
-            data[i][4] = flight.getDepartureDateTime();
+            data[i][4] = flight.getDepartureDateTime().format(DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm"));
             data[i][5] = flight.getCapacity();
-            data[i][6] = flight.getPrice();
+            data[i][6] = String.format(Locale.ROOT, "%.2f", flight.getPrice());
         }
 
-        JTable table = new JTable(data, columns);
+        JTable table = new JTable(new DefaultTableModel(data, columns) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        });
+        // Reserve space for the date header and full values on the initial window size.
+        table.getColumnModel().getColumn(4).setMinWidth(150);
+        table.getColumnModel().getColumn(4).setPreferredWidth(180);
         getContentPane().removeAll();
         getContentPane().add(new JScrollPane(table));
         revalidate();
+        repaint();
     }
 }

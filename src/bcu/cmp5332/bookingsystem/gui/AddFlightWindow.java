@@ -32,7 +32,8 @@ public class AddFlightWindow extends JFrame implements ActionListener {
 
     private void initialize() {
         setTitle("Add a New Flight");
-        setSize(400, 300);
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        setSize(600, 300);
 
         JPanel topPanel = new JPanel();
         topPanel.setLayout(new GridLayout(6, 2));
@@ -42,7 +43,7 @@ public class AddFlightWindow extends JFrame implements ActionListener {
         topPanel.add(originText);
         topPanel.add(new JLabel("Destination: "));
         topPanel.add(destinationText);
-        topPanel.add(new JLabel("Departure Date/Time (YYYY-MM-DDTHH:MM): "));
+        topPanel.add(new JLabel("Departure Date/Time (yyyy-MM-ddTHH:mm): "));
         topPanel.add(depDateTimeText);
         topPanel.add(new JLabel("Capacity: "));
         topPanel.add(capacityText);
@@ -70,7 +71,7 @@ public class AddFlightWindow extends JFrame implements ActionListener {
         if (ae.getSource() == addBtn) {
             addFlight();
         } else if (ae.getSource() == cancelBtn) {
-            this.setVisible(false);
+            dispose();
         }
     }
 
@@ -90,7 +91,7 @@ public class AddFlightWindow extends JFrame implements ActionListener {
             try {
                 departureDateTime = LocalDateTime.parse(depDateTimeText.getText().trim());
             } catch (DateTimeParseException dtpe) {
-                throw new FlightBookingSystemException("Date/Time must be in the format YYYY-MM-DDTHH:MM.");
+                throw new FlightBookingSystemException("Date/Time must be in the format yyyy-MM-ddTHH:mm.");
             }
 
             try {
@@ -105,7 +106,7 @@ public class AddFlightWindow extends JFrame implements ActionListener {
 
             JOptionPane.showMessageDialog(this, "Flight added successfully.", "Success", JOptionPane.INFORMATION_MESSAGE);
             mw.displayFlights(); // Refresh flight list in the main window
-            this.setVisible(false);
+            dispose();
         } catch (FlightBookingSystemException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }

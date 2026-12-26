@@ -61,12 +61,18 @@ public class CommandParser {
 
             case "addbooking":
                 String[] bookingParts = parts[1].split("\\s+");
+                if (bookingParts.length != 2) {
+                    throw new FlightBookingSystemException("Usage: addbooking [customer id] [flight id]");
+                }
                 int bookingCustomerId = Integer.parseInt(bookingParts[0]);
                 int bookingFlightId = Integer.parseInt(bookingParts[1]);
                 return new AddBooking(bookingCustomerId, bookingFlightId);
 
             case "cancelbooking":
                 String[] cancelParts = parts[1].split("\\s+");
+                if (cancelParts.length != 2) {
+                    throw new FlightBookingSystemException("Usage: cancelbooking [customer id] [flight id]");
+                }
                 int cancelCustomerId = Integer.parseInt(cancelParts[0]);
                 int cancelFlightId = Integer.parseInt(cancelParts[1]);
                 return new CancelBooking(cancelCustomerId, cancelFlightId);

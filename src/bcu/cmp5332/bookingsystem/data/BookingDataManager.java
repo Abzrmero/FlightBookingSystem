@@ -7,6 +7,7 @@ import bcu.cmp5332.bookingsystem.model.Flight;
 import bcu.cmp5332.bookingsystem.model.FlightBookingSystem;
 
 import java.io.*;
+import java.util.Locale;
 
 public class BookingDataManager implements DataManager {
 
@@ -21,32 +22,32 @@ public class BookingDataManager implements DataManager {
                     continue; // Skip empty lines
                 }
                 try {
-                    String[] parts = line.split("::");
-                    if (parts.length < 4) {
-                        throw new ArrayIndexOutOfBoundsException("Insufficient fields in booking entry.");
+                    String[] parts = line.split("::", -1);
+                    if (parts.length < 4 || parts.length > 5) {
+                        throw new FlightBookingSystemException("Invalid booking data format.");
                     }
                     int bookingId = Integer.parseInt(parts[0].trim());
                     int customerId = Integer.parseInt(parts[1].trim());
                     int outboundFlightId = Integer.parseInt(parts[2].trim());
-                    int returnFlightId = parts.length > 3 && !parts[3].isEmpty() ? Integer.parseInt(parts[3].trim()) : -1;
-                    boolean isCanceled = parts.length > 4 && Boolean.parseBoolean(parts[4].trim());
-
-                    // Get customer and flights
-                    Customer customer;
-                    try {
-                        customer = fbs.getCustomerById(customerId);
-                    } catch (FlightBookingSystemException ex) {
-                        System.err.println("Skipping booking due to missing customer ID: " + customerId);
-                        continue;
+                    int returnFlightId = !parts[3].trim().isEmpty() ? Integer.parseInt(parts[3].trim()) : -1;
+                    boolean isCanceled = false;
+                    if (parts.length == 5) {
+                        String status = parts[4].trim();
+                        if (!status.equalsIgnoreCase("true") && !status.equalsIgnoreCase("false")) {
+                            throw new FlightBookingSystemException("Invalid booking cancellation status.");
+                        }
+                        isCanceled = Boolean.parseBoolean(status);
                     }
+
+                    Customer customer = fbs.getCustomerById(customerId);
                     Flight outboundFlight = fbs.getFlightById(outboundFlightId);
                     Flight returnFlight = returnFlightId != -1 ? fbs.getFlightById(returnFlightId) : null;
 
                     Booking booking = new Booking(bookingId, customer, outboundFlight, returnFlight);
                     booking.setCanceled(isCanceled);
                     fbs.addBooking(booking);
-                } catch (NumberFormatException | ArrayIndexOutOfBoundsException ex) {
-                    System.err.println("Skipping malformed booking entry: " + line);
+                } catch (NumberFormatException ex) {
+                    throw new FlightBookingSystemException("Invalid booking ID in data file.");
                 }
             }
         }
@@ -57,7 +58,7 @@ public class BookingDataManager implements DataManager {
     public void storeData(FlightBookingSystem fbs) throws IOException {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(RESOURCE))) {
             for (Booking booking : fbs.getBookings()) {
-                writer.write(String.format("%d::%d::%d::%s::%b\n",
+                writer.write(String.format(Locale.ROOT, "%d::%d::%d::%s::%b\n",
                         booking.getId(),
                         booking.getCustomer().getId(),
                         booking.getOutboundFlight().getId(),
