@@ -7,6 +7,8 @@ import bcu.cmp5332.bookingsystem.model.FlightBookingSystem;
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.IOException;
 import java.util.List;
 
@@ -33,7 +35,13 @@ public class MainWindow extends JFrame implements ActionListener {
     private void initialize() {
         setTitle("Flight Booking Management System");
         setSize(800, 500);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent event) {
+                saveAndExit();
+            }
+        });
 
         setJMenuBar(menuBar);
         menuBar.add(adminMenu);
@@ -53,16 +61,20 @@ public class MainWindow extends JFrame implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent ae) {
         if (ae.getSource() == adminExit) {
-            try {
-                FlightBookingSystemData.store(fbs);
-            } catch (IOException ex) {
-                JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-            }
-            System.exit(0);
+            saveAndExit();
         } else if (ae.getSource() == flightsView) {
             displayFlights();
         } else if (ae.getSource() == flightsAdd) {
             new AddFlightWindow(this);
+        }
+    }
+
+    private void saveAndExit() {
+        try {
+            FlightBookingSystemData.store(fbs);
+            dispose();
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 

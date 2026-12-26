@@ -22,12 +22,8 @@ public class AddBooking implements Command {
         Customer customer = flightBookingSystem.getCustomerById(customerId);
         Flight flight = flightBookingSystem.getFlightById(flightId);
 
-        if (flight.isFull()) {
-            throw new FlightBookingSystemException("Cannot book flight: capacity is full.");
-        }
-
-        Booking booking = new Booking(flightBookingSystem.getBookings().size() + 1, customer, flight, null);
-        flight.addPassenger(customer);
+        int id = flightBookingSystem.getBookings().stream().mapToInt(Booking::getId).max().orElse(0) + 1;
+        Booking booking = new Booking(id, customer, flight, null);
         flightBookingSystem.addBooking(booking);
 
         // Persist changes

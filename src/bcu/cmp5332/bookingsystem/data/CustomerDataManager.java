@@ -15,8 +15,19 @@ public class CustomerDataManager implements DataManager {
         try (BufferedReader reader = new BufferedReader(new FileReader(RESOURCE))) {
             String line;
             while ((line = reader.readLine()) != null) {
-                String[] parts = line.split("::");
-                int id = Integer.parseInt(parts[0]);
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+                String[] parts = line.split("::", -1);
+                if (parts.length != 4) {
+                    throw new FlightBookingSystemException("Invalid customer data format.");
+                }
+                int id;
+                try {
+                    id = Integer.parseInt(parts[0]);
+                } catch (NumberFormatException ex) {
+                    throw new FlightBookingSystemException("Invalid customer ID in data file.");
+                }
                 String name = parts[1];
                 String phone = parts[2];
                 String email = parts[3];

@@ -8,6 +8,8 @@ import bcu.cmp5332.bookingsystem.gui.MainWindow;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.time.format.DateTimeParseException;
+import javax.swing.SwingUtilities;
 
 public class Main {
 
@@ -21,14 +23,18 @@ public class Main {
 
             while (true) {
                 System.out.print("> ");
-                String line = br.readLine().trim();
+                String input = br.readLine();
+                String line = input == null ? "exit" : input.trim();
+                if (line.isEmpty()) {
+                    continue;
+                }
 
                 if (line.equalsIgnoreCase("exit")) {
                     FlightBookingSystemData.store(fbs);
                     System.out.println("Goodbye!");
                     break;
                 } else if (line.equalsIgnoreCase("loadgui")) {
-                    new MainWindow(fbs);
+                    SwingUtilities.invokeLater(() -> new MainWindow(fbs));
                     break;
                 } else {
                     try {
@@ -36,6 +42,8 @@ public class Main {
                         command.execute(fbs);
                     } catch (FlightBookingSystemException ex) {
                         System.out.println("Error: " + ex.getMessage());
+                    } catch (NumberFormatException | DateTimeParseException | ArrayIndexOutOfBoundsException ex) {
+                        System.out.println("Error: invalid command arguments. Type help for command formats.");
                     }
                 }
             }

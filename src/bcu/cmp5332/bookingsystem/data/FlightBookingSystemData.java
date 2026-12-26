@@ -12,9 +12,9 @@ public class FlightBookingSystemData {
     private static final List<DataManager> dataManagers = new ArrayList<>();
 
     static {
-        dataManagers.add(new BookingDataManager());
         dataManagers.add(new CustomerDataManager());
         dataManagers.add(new FlightDataManager());
+        dataManagers.add(new BookingDataManager());
     }
 
     public static FlightBookingSystem load() throws FlightBookingSystemException, IOException {

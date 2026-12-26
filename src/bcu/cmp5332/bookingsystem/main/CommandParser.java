@@ -8,33 +8,41 @@ import java.time.LocalDateTime;
 
 public class CommandParser {
 
+    private static String readRequired(BufferedReader reader) throws IOException, FlightBookingSystemException {
+        String value = reader.readLine();
+        if (value == null) {
+            throw new FlightBookingSystemException("Input ended before all fields were entered.");
+        }
+        return value.trim();
+    }
+
     public static Command parse(String line, BufferedReader reader) throws IOException, FlightBookingSystemException {
-        String[] parts = line.split(" ", 2);
+        String[] parts = line.split("\\s+", 2);
         String cmd = parts[0].toLowerCase();
 
         switch (cmd) {
             case "addflight":
                 System.out.print("Enter flight number: ");
-                String flightNumber = reader.readLine().trim();
+                String flightNumber = readRequired(reader);
                 System.out.print("Enter origin: ");
-                String origin = reader.readLine().trim();
+                String origin = readRequired(reader);
                 System.out.print("Enter destination: ");
-                String destination = reader.readLine().trim();
+                String destination = readRequired(reader);
                 System.out.print("Enter departure date and time (yyyy-MM-ddTHH:mm): ");
-                LocalDateTime departureDateTime = LocalDateTime.parse(reader.readLine().trim());
+                LocalDateTime departureDateTime = LocalDateTime.parse(readRequired(reader));
                 System.out.print("Enter capacity: ");
-                int capacity = Integer.parseInt(reader.readLine().trim());
+                int capacity = Integer.parseInt(readRequired(reader));
                 System.out.print("Enter price: ");
-                double price = Double.parseDouble(reader.readLine().trim());
+                double price = Double.parseDouble(readRequired(reader));
                 return new AddFlight(flightNumber, origin, destination, departureDateTime, capacity, price);
 
             case "addcustomer":
                 System.out.print("Enter customer name: ");
-                String name = reader.readLine().trim();
+                String name = readRequired(reader);
                 System.out.print("Enter customer phone: ");
-                String phone = reader.readLine().trim();
+                String phone = readRequired(reader);
                 System.out.print("Enter customer email: ");
-                String email = reader.readLine().trim();
+                String email = readRequired(reader);
                 return new AddCustomer(name, phone, email);
 
             case "listflights":
@@ -52,13 +60,13 @@ public class CommandParser {
                 return new ShowCustomer(customerId);
 
             case "addbooking":
-                String[] bookingParts = parts[1].split(" ");
+                String[] bookingParts = parts[1].split("\\s+");
                 int bookingCustomerId = Integer.parseInt(bookingParts[0]);
                 int bookingFlightId = Integer.parseInt(bookingParts[1]);
                 return new AddBooking(bookingCustomerId, bookingFlightId);
 
             case "cancelbooking":
-                String[] cancelParts = parts[1].split(" ");
+                String[] cancelParts = parts[1].split("\\s+");
                 int cancelCustomerId = Integer.parseInt(cancelParts[0]);
                 int cancelFlightId = Integer.parseInt(cancelParts[1]);
                 return new CancelBooking(cancelCustomerId, cancelFlightId);

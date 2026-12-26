@@ -1,2 +1,2 @@
-101::John Doe::1234567890::john@example.com
-102::Jane Smith::9876543210::jane@example.com
+101::Sample Customer A::07700900001::customer-a@example.com
+102::Sample Customer B::07700900002::customer-b@example.com
