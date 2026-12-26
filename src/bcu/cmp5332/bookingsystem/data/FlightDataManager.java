@@ -12,11 +12,12 @@ import java.time.LocalDateTime;
 import java.util.Locale;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 
 public class FlightDataManager implements DataManager {
 
     private static final String RESOURCE = "resources/data/flights.txt";
-    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm").withResolverStyle(ResolverStyle.STRICT);
 
     @Override
     public void loadData(FlightBookingSystem fbs) throws IOException, FlightBookingSystemException {
@@ -27,9 +28,9 @@ public class FlightDataManager implements DataManager {
                     continue; // Skip empty lines
                 }
                 try {
-                    String[] parts = line.split("::");
-                    if (parts.length < 7) { // Ensure all fields are present
-                        throw new ArrayIndexOutOfBoundsException("Insufficient fields in flight entry.");
+                    String[] parts = line.split("::", -1);
+                    if (parts.length != 7) {
+                        throw new FlightBookingSystemException("Invalid flight data format.");
                     }
                     int id = Integer.parseInt(parts[0].trim());
                     String flightNumber = parts[1].trim();
@@ -44,14 +45,8 @@ public class FlightDataManager implements DataManager {
 
                     // Use addFlight with parameters (not with a Flight object)
                     fbs.addFlight(id, flightNumber, origin, destination, departureDateTime, capacity, price);
-                } catch (NumberFormatException ex) {
-                    System.err.println("Skipping flight entry due to invalid number format: " + line);
-                } catch (DateTimeParseException ex) {
-                    System.err.println("Skipping flight entry due to invalid date format: " + line);
-                } catch (ArrayIndexOutOfBoundsException ex) {
-                    System.err.println("Skipping flight entry due to insufficient fields: " + line);
-                } catch (FlightBookingSystemException ex) {
-                    System.err.println("Skipping invalid or duplicate flight entry: " + line);
+                } catch (NumberFormatException | DateTimeParseException ex) {
+                    throw new FlightBookingSystemException("Invalid number or date in flight data.");
                 }
             }
         }
